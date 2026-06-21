@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pokémon TCG History</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" href="images/ball.png" type="image/png" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <div id="progress"></div>
+
+  <!-- Era navigation sidebar -->
+  <div id="sidebar-backdrop"></div>
+  <nav id="era-sidebar" aria-label="Era navigation">
+    <div class="sidebar-hdr">
+      <span>Eras</span>
+      <button id="sidebar-close" aria-label="Close">×</button>
+    </div>
+    <ul id="era-list"></ul>
+  </nav>
+  <button id="sidebar-open" aria-label="Open era navigation">
+    <svg viewBox="0 0 16 12" fill="none" aria-hidden="true">
+      <rect y="0" width="16" height="1.5" rx="0.75" fill="currentColor"/>
+      <rect y="5" width="11" height="1.5" rx="0.75" fill="currentColor"/>
+      <rect y="10" width="7"  height="1.5" rx="0.75" fill="currentColor"/>
+    </svg>
+  </button>
+
+  <!-- Scroll to top -->
+  <button id="scroll-top" aria-label="Scroll to top">
+    <svg viewBox="0 0 10 12" fill="none" aria-hidden="true">
+      <path d="M5 11V2M1 5.5L5 1.5L9 5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+
+  <header>
+    <img src="images/ball.png" alt="" class="hdr-icon" aria-hidden="true">
+    <h1>Pokémon TCG Timeline</h1>
+    <span id="hdr-count"></span>
+  </header>
+
+  <div id="loading">
+    <img src="images/loading.gif" alt="Loading…" class="loading-gif">
+    <span>Fetching all expansions…</span>
+  </div>
+
+  <div id="error">
+    Could not load expansion data. Check your connection and try refreshing.
+  </div>
+
+  <section id="hero"></section>
+
+  <div id="controls" class="hidden">
+    <!-- Row 1: Search -->
+    <div class="ctrl-row">
+      <div class="ctrl-search-wrap">
+        <svg class="search-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <input
+          type="search"
+          id="search-input"
+          class="ctrl-search"
+          placeholder="Search expansions…"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+    </div>
+
+    <!-- Row 2: Sort + Limit -->
+    <div class="ctrl-row">
+      <div class="ctrl-group">
+        <span class="ctrl-label">Sort</span>
+        <div class="btn-group" id="sort-btns">
+          <button data-sort="asc"  class="active">Old → New</button>
+          <button data-sort="desc">New → Old</button>
+        </div>
+      </div>
+      <div class="ctrl-group">
+        <span class="ctrl-label">Show</span>
+        <div class="btn-group" id="limit-btns">
+          <button data-limit="25">25</button>
+          <button data-limit="50">50</button>
+          <button data-limit="100">100</button>
+          <button data-limit="0" class="active">All</button>
+        </div>
+        <input
+          type="number"
+          id="custom-limit"
+          class="ctrl-input"
+          placeholder="Custom"
+          min="1"
+          title="Custom number of expansions"
+        />
+      </div>
+    </div>
+
+    <!-- Row 3: Era filter -->
+    <div class="ctrl-row ctrl-era-row">
+      <span class="ctrl-label">Era</span>
+      <div id="era-pills" class="era-pills">
+        <!-- populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <div id="tl-wrap"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
