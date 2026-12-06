@@ -1,79 +1,41 @@
-<<<<<<< HEAD
 # BINDER
 
-A fan-made magazine of every Pokémon TCG expansion, from Base Set to right now. Built as a single-page app with plain HTML, CSS, and JavaScript — no build tools, no frameworks.
+A fan-made magazine of every Pokémon TCG expansion (from Base Set to right now!)
 
-Card data comes from the [Pokémon TCG API](https://pokemontcg.io), which is free and doesn't need an API key for basic use.
+**Live:** https://thassanai.com/PokeChronicle/
 
-## What it does
-
-- Displays all expansions in chronological order with set logos, card counts, release dates, and legality status
-- Click any expansion to see its most valuable cards (TCGplayer market prices) or browse every card in the set
-- Each era has a "Chase cards" button that ranks the priciest cards across the whole era
-- Search by name, filter by era, sort old-to-new or new-to-old, and limit how many sets load
-- Sidebar lets you jump directly to an era; the URL updates so you can share or bookmark any view
-- Sparkline in the header shows how set sizes have changed over time
-
-## Running it
-
-Just open `index.html` in a browser. Everything is fetched at runtime from the API.
-
-If you run into CORS issues opening it as a `file://` URL, spin up any local server:
-
-```bash
-npx serve .
-# or
-python -m http.server
-```
-
-## Structure
-
-```
-index.html
-css/
-  styles.css
-js/
-  api.js       fetch + date utilities
-  ui.js        DOM builders
-  main.js      state, controls, event wiring
-images/
-  ball.png
-  cynthia.jpg
-  loading.gif
-```
-
-## Data
-
-All expansion data is pulled live from `api.pokemontcg.io/v2/sets`. That API is often flaky (transient 500/502 errors), so requests are retried, and if it is still unavailable the app falls back to the bundled snapshot in `data/sets.json`. Refresh the snapshot occasionally to pick up new sets:
-
-```bash
-curl -s "https://api.pokemontcg.io/v2/sets?pageSize=250" -o data/sets.json
-```
-
-(Re-run if it returns an error page instead of JSON.)
-
-Card preview images (shown when you expand a set) come from the same API on demand and are cached for the session. The free tier allows 1,000 requests per day.
-=======
-# Pokémon TCG Timeline
-
-### Link: [https://thassanai546.github.io/PokeChronicle/]
-
-Welcome, this is a timeline of every Pokémon TCG expansion, from Base Set all the way to the present. Card data comes from the [Pokémon TCG API](https://pokemontcg.io), which is free and doesn't need an API key for basic use!
+<table>
+  <tr>
+    <td rowspan="3" width="36%" valign="top">
+      <img src="https://github.com/user-attachments/assets/4eff9bf6-3578-4353-aab0-c5c001e8f5ac" alt="BINDER home page, full scroll" width="100%" />
+    </td>
+    <td>
+      <img src="https://github.com/user-attachments/assets/827bf978-4b36-43a4-b0ba-260ec8647d18" alt="BINDER screenshot 2" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <img src="https://github.com/user-attachments/assets/a02660b5-6258-4da6-86ea-788caec1fbdf" alt="BINDER screenshot 3" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <img src="https://github.com/user-attachments/assets/b508ad47-94c2-4508-8944-865f5e28a4e8" alt="BINDER screenshot 4" width="100%" />
+    </td>
+  </tr>
+</table>
 
 ## Features
-
-- Displays all expansions in chronological order with set logos, card counts, release dates, and legality status
-- Click any expansion to preview nine cards from that set
-- Search by name, filter by era, sort old-to-new or new-to-old, and limit how many sets load
-- Sidebar lets you jump directly to an era; the URL updates so you can share or bookmark any view
-- Sparkline in the header shows how set sizes have changed over time
+- Every set, grouped into era "chapters", newest or oldest first
+- Click a set to see its chase cards (ranked by market price) or browse every card
+- Chase cards for each whole era
+- Search, era tabs, and shareable links that keep your filters
 
 ## Data
+Set and card data come from the [Pokémon TCG API](https://pokemontcg.io). A saved copy in `data/sets.json` makes the page load instantly and keeps it working when the API is down. To update it:
 
-All expansion data is pulled live from `api.pokemontcg.io/v2/sets`. Card preview images (shown when you expand a set) come from the same API on demand and are cached for the session. The free tier allows 1,000 requests per day.
+    curl -s "https://api.pokemontcg.io/v2/sets?pageSize=250" -o data/sets.json
 
-## Preview
-<img width="1916" height="941" alt="image" src="https://github.com/user-attachments/assets/5b65e8f9-93fb-43b8-b0e8-88c028b5119e" />
-<img width="1916" height="949" alt="image" src="https://github.com/user-attachments/assets/1c17dd6c-6a91-4123-bb62-ef9f95bab4a8" />
+Plain HTML, CSS and JavaScript, with no frameworks or build step.
 
->>>>>>> 2bb1721b7c16b99e2aa1073448ce1b3365ebe7e5
+*Fan project. Not affiliated with Nintendo, Creatures, GAME FREAK or The Pokémon Company.*
