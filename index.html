@@ -3,116 +3,218 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pokémon TCG History</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <title>BINDER</title>
+  <meta name="description" content="BINDER: a fan-made magazine of every Pokémon TCG expansion, from Base Set to right now." />
+  <meta name="theme-color" content="#d6f34a" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://images.pokemontcg.io" />
+  <!-- Start downloading the bundled set list right away (used for the first paint) -->
+  <link rel="preload" href="data/sets.json" as="fetch" crossorigin="anonymous" />
   <link rel="icon" href="images/ball.png" type="image/png" />
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css?v=8" />
+  <script>
+    /* Show the magazine cover once per session, and never for reduced-motion users */
+    try {
+      if (sessionStorage.getItem('binder.opened') ||
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('no-cover');
+      }
+    } catch (e) {}
+  </script>
 </head>
 <body>
 
-  <div id="progress"></div>
+  <a class="skip-link" href="#tl-wrap">Skip to the timeline</a>
 
-  <!-- Era navigation sidebar -->
-  <div id="sidebar-backdrop"></div>
-  <nav id="era-sidebar" aria-label="Era navigation">
-    <div class="sidebar-hdr">
-      <span>Eras</span>
-      <button id="sidebar-close" aria-label="Close">×</button>
+  <!-- Magazine cover: shown on first visit, swings open to reveal the site -->
+  <div id="cover" class="cover">
+    <div class="cover-page">
+      <div class="cover-front">
+        <div class="cover-top">
+          <span>The Pokémon TCG archive</span>
+          <span>Special Issue</span>
+          <span>1999 – now</span>
+        </div>
+
+        <p class="cover-mast" aria-hidden="true">Binder</p>
+
+        <div class="cover-art" aria-hidden="true">
+          <img class="cover-card cover-card--back" src="https://images.pokemontcg.io/swsh7/215.png" data-hires="https://images.pokemontcg.io/swsh7/215_hires.png" alt="" />
+          <img class="cover-card cover-card--front" src="https://images.pokemontcg.io/base1/4.png" data-hires="https://images.pokemontcg.io/base1/4_hires.png" alt="" />
+
+          <ul class="cover-lines">
+            <li><b>Every set</b>from Base Set to right now</li>
+            <li><b>Chase cards</b>ranked by market price</li>
+            <li><b>Every era</b>chapter by chapter</li>
+          </ul>
+
+          <span class="cover-burst">Pull rates not guaranteed</span>
+        </div>
+
+        <div class="cover-foot">
+          <button type="button" class="cover-open" id="cover-open">
+            <span class="cover-open-label">Open issue</span> <span aria-hidden="true">→</span>
+          </button>
+          <div class="barcode" aria-hidden="true">
+            <i></i>
+            <span>Fan edition · $0.00</span>
+          </div>
+        </div>
+      </div>
+      <div class="cover-back" aria-hidden="true"></div>
     </div>
-    <ul id="era-list"></ul>
-  </nav>
-  <button id="sidebar-open" aria-label="Open era navigation">
-    <svg viewBox="0 0 16 12" fill="none" aria-hidden="true">
-      <rect y="0" width="16" height="1.5" rx="0.75" fill="currentColor"/>
-      <rect y="5" width="11" height="1.5" rx="0.75" fill="currentColor"/>
-      <rect y="10" width="7"  height="1.5" rx="0.75" fill="currentColor"/>
-    </svg>
-  </button>
+  </div>
 
-  <!-- Scroll to top -->
-  <button id="scroll-top" aria-label="Scroll to top">
-    <svg viewBox="0 0 10 12" fill="none" aria-hidden="true">
-      <path d="M5 11V2M1 5.5L5 1.5L9 5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-  </button>
+  <!-- Top ticker -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track" id="ticker-top">
+      <span>+++ Pull rates not guaranteed +++ Special issue +++ From Base Set to right now +++</span>
+      <span>+++ Pull rates not guaranteed +++ Special issue +++ From Base Set to right now +++</span>
+    </div>
+  </div>
 
-  <header>
-    <img src="images/ball.png" alt="" class="hdr-icon" aria-hidden="true">
-    <h1>Pokémon TCG Timeline</h1>
-    <span id="hdr-count"></span>
+  <!-- Masthead -->
+  <header class="masthead">
+    <a class="brand" href="#" aria-label="Binder, back to top">
+      <img src="images/ball.png" alt="" class="brand-icon" />
+      <span class="brand-name">Binder</span>
+    </a>
+
+    <span class="now-viewing" id="now-viewing" hidden></span>
+
+    <div class="mast-right">
+      <span id="hdr-count" class="mast-count"></span>
+      <a href="https://thassanai546.github.io/" target="_blank" rel="noopener" aria-label="Personal site (opens in new tab)" class="icon-btn">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        </svg>
+      </a>
+      <a href="https://github.com/Thassanai546/PokeChronicle" target="_blank" rel="noopener" aria-label="GitHub repository (opens in new tab)" class="icon-btn">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.868-.013-1.703-2.782.604-3.369-1.342-3.369-1.342-.454-1.154-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836a9.59 9.59 0 0 1 2.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/>
+        </svg>
+      </a>
+      <button type="button" class="btn-ink" id="eras-open" aria-controls="era-drawer" aria-expanded="false">
+        <svg viewBox="0 0 16 12" fill="none" aria-hidden="true">
+          <rect y="0" width="16" height="2" fill="currentColor"/>
+          <rect y="5" width="11" height="2" fill="currentColor"/>
+          <rect y="10" width="7" height="2" fill="currentColor"/>
+        </svg>
+        <span>All eras</span>
+      </button>
+    </div>
+
+    <div id="progress" aria-hidden="true"></div>
   </header>
 
-  <div id="loading">
-    <img src="images/loading.gif" alt="Loading…" class="loading-gif">
-    <span>Fetching all expansions…</span>
-  </div>
-
-  <div id="error">
-    Could not load expansion data. Check your connection and try refreshing.
-  </div>
-
-  <section id="hero"></section>
-
-  <div id="controls" class="hidden">
-    <!-- Row 1: Search -->
-    <div class="ctrl-row">
-      <div class="ctrl-search-wrap">
-        <svg class="search-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor" stroke-width="1.5"/>
-          <path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-        </svg>
-        <input
-          type="search"
-          id="search-input"
-          class="ctrl-search"
-          placeholder="Search expansions…"
-          autocomplete="off"
-          spellcheck="false"
-        />
-      </div>
+  <main>
+    <div id="loading" role="status">
+      <img src="images/loading.gif" alt="" class="loading-gif" />
+      <span>Loading</span>
     </div>
 
-    <!-- Row 2: Sort + Limit -->
-    <div class="ctrl-row">
-      <div class="ctrl-group">
-        <span class="ctrl-label">Sort</span>
-        <div class="btn-group" id="sort-btns">
-          <button data-sort="asc"  class="active">Old → New</button>
-          <button data-sort="desc">New → Old</button>
+    <div id="error" role="alert" hidden>
+      <strong>Couldn't load the archive.</strong>
+      Check your connection and try refreshing.
+    </div>
+
+    <section id="hero" class="hero" aria-label="Introduction" hidden></section>
+
+    <div class="era-band" id="era-band" aria-hidden="true" hidden></div>
+
+    <section id="controls" class="controls" aria-label="Search, sort and filter" hidden>
+      <div class="controls-inner">
+        <div class="ctrl-top">
+          <label class="search">
+            <span class="visually-hidden">Search expansions</span>
+            <svg class="search-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/>
+            </svg>
+            <input type="search" id="search-input" placeholder="Search expansions…" autocomplete="off" spellcheck="false" />
+            <kbd class="search-kbd" aria-hidden="true">/</kbd>
+          </label>
+
+          <div class="ctrl-group" role="group" aria-labelledby="sort-lbl">
+            <span class="ctrl-label" id="sort-lbl">Order</span>
+            <div class="seg" id="sort-btns">
+              <button type="button" data-sort="desc">Newest</button>
+              <button type="button" data-sort="asc">Oldest</button>
+            </div>
+          </div>
+
+          <div class="ctrl-group" role="group" aria-labelledby="limit-lbl">
+            <span class="ctrl-label" id="limit-lbl">Show</span>
+            <div class="seg" id="limit-btns">
+              <button type="button" data-limit="25">25</button>
+              <button type="button" data-limit="50">50</button>
+              <button type="button" data-limit="100">100</button>
+              <button type="button" data-limit="0">All</button>
+            </div>
+            <label class="visually-hidden" for="custom-limit">Custom number of expansions</label>
+            <input type="number" id="custom-limit" class="ctrl-num" placeholder="#" min="1" inputmode="numeric" />
+          </div>
+        </div>
+
+        <div class="pills-wrap">
+          <div id="era-pills" class="era-pills" role="group" aria-label="Filter by era"></div>
         </div>
       </div>
-      <div class="ctrl-group">
-        <span class="ctrl-label">Show</span>
-        <div class="btn-group" id="limit-btns">
-          <button data-limit="25">25</button>
-          <button data-limit="50">50</button>
-          <button data-limit="100">100</button>
-          <button data-limit="0" class="active">All</button>
-        </div>
-        <input
-          type="number"
-          id="custom-limit"
-          class="ctrl-input"
-          placeholder="Custom"
-          min="1"
-          title="Custom number of expansions"
-        />
+    </section>
+
+    <div id="tl-wrap" class="timeline" tabindex="-1"></div>
+  </main>
+
+  <footer class="colophon" id="colophon" hidden>
+    <div class="colophon-inner">
+      <p class="colophon-giant" aria-hidden="true">Binder</p>
+      <div class="colophon-row">
+        <p>Made by Thass. Set data and card images from <a href="https://pokemontcg.io" target="_blank" rel="noopener">pokemontcg.io</a>.</p>
+        <p>Fan project. Not affiliated with Nintendo, Creatures, GAME FREAK or The Pokémon Company.</p>
       </div>
     </div>
+  </footer>
 
-    <!-- Row 3: Era filter -->
-    <div class="ctrl-row ctrl-era-row">
-      <span class="ctrl-label">Era</span>
-      <div id="era-pills" class="era-pills">
-        <!-- populated by JS -->
+  <!-- Era drawer (table of contents) -->
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+  <nav id="era-drawer" class="drawer" aria-label="Eras" inert>
+    <div class="drawer-head">
+      <span class="kicker">Table of contents</span>
+      <button type="button" id="drawer-close" class="icon-btn icon-btn--lg" aria-label="Close era list">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+    </div>
+    <ol id="era-list" class="toc"></ol>
+  </nav>
+
+  <!-- Set preview dialog -->
+  <dialog id="set-dialog" class="set-dialog" aria-labelledby="dlg-title">
+    <div class="dlg-bar">
+      <span class="dlg-count" id="dlg-count"></span>
+      <div class="dlg-bar-actions">
+        <button type="button" class="dlg-nav" id="dlg-prev" data-dlg-nav="-1" aria-label="Previous set">← Prev</button>
+        <button type="button" class="dlg-nav" id="dlg-next" data-dlg-nav="1" aria-label="Next set">Next →</button>
+        <button type="button" class="dlg-close" data-dlg-close aria-label="Close preview">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
       </div>
     </div>
-  </div>
+    <div class="dlg-body" id="dlg-body"></div>
+  </dialog>
 
-  <div id="tl-wrap"></div>
+  <!-- Scroll to top -->
+  <button type="button" id="scroll-top" aria-label="Back to top">
+    <svg viewBox="0 0 10 12" fill="none" aria-hidden="true">
+      <path d="M5 11V2M1 5.5L5 1.5L9 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+    </svg>
+  </button>
 
-  <script src="js/api.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/main.js"></script>
+  <!-- Bump ?v= whenever these files change so browsers don't mix old and new copies -->
+  <script src="js/api.js?v=8"></script>
+  <script src="js/ui.js?v=8"></script>
+  <script src="js/main.js?v=8"></script>
 </body>
 </html>
